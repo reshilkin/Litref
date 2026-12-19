@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация — Litref{% endblock %}
+
+{% block content %}
+<h1>Регистрация</h1>
+<p>После регистрации вам будет назначена роль «Студент».</p>
+<form method="post" action="{% url 'accounts:register' %}" class="form-block">
+    {% csrf_token %}
+    {% for field in form %}
+    <p>
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+        {% if field.errors %}<ul class="errorlist">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+    </p>
+    {% endfor %}
+    <p class="form-actions"><button type="submit">Зарегистрироваться</button></p>
+</form>
+<p style="margin-top: 1rem;"><a href="{% url 'accounts:login' %}">Уже есть аккаунт? Войти</a></p>
+{% endblock %}

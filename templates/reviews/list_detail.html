@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}{{ reference_list }} — Litref{% endblock %}
+{% block content %}
+<a href="{% url 'reviews:index' %}">← К спискам</a>
+<h1>{{ reference_list }}</h1>
+<p class="muted">{{ reference_list.owner }} · {{ reference_list.updated_at|date:"d.m.Y H:i" }}</p>
+<div class="metrics">
+<div>Всего <strong>{{ items|length }}</strong></div><div>К выгрузке <strong>{{ ready }}</strong></div>
+<div>Из них с замечаниями <strong>{{ warnings }}</strong></div><div>Требуют уточнения <strong>{{ blocked }}</strong></div>
+</div>
+<div class="form-actions">
+  <form method="post" action="{% url 'reviews:list_parse' reference_list.pk %}">
+    {% csrf_token %}<button class="btn-secondary">Повторить проверку</button>
+  </form>
+  {% if result %}<a class="button" href="{% url 'reviews:list_export_txt' reference_list.pk %}">Скачать TXT</a>{% endif %}
+</div>
+{% if result %}
+  <details><summary>Готовый список для копирования</summary>
+    <textarea aria-label="Готовый список" rows="9" readonly>{{ result }}</textarea>
+  </details>
+{% else %}<p>Выгрузка откроется после проверки и исправления всех ошибок. Для уточнения данных откройте запись.</p>{% endif %}
+{% for item in items %}
+<article id="row-{{ item.pk }}">
+  <div class="between">
+    <a href="{% url 'reviews:item_detail' item.pk %}"><strong>{{ forloop.counter }}. {{ item.publication_type|default:"Уточнить тип" }}</strong> →</a>
+    <span class="badge {% if not item.ready %}error{% elif item.issues %}warning{% endif %}">{{ item.check_label }}</span>
+  </div>
+  <p class="muted">{{ item.raw_text }}</p>
+  {% if item.formatted_text %}<p>{{ item.formatted_text }}</p>{% endif %}
+  {% include 'reviews/format.html' with profile=item.format_profile only %}
+  {% include 'reviews/issues.html' %}
+</article>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Проверки — Litref{% endblock %}
+{% block content %}
+<div class="between"><h1>{% if user.is_student_role %}Мои списки{% else %}Все списки{% endif %}</h1>
+<a class="button" href="{% url 'references:create' %}">Новая проверка</a></div>
+{% for list in lists %}
+<article class="between">
+  <div><a href="{% url 'reviews:list_detail' list.pk %}"><strong>{{ list }}</strong></a>
+  <div class="muted">{{ list.owner }} · {{ list.updated_at|date:"d.m.Y H:i" }}</div></div>
+  <span>Записей {{ list.total }}</span>
+</article>
+{% empty %}<p>Сохранённых списков пока нет.</p>{% endfor %}
+{% include 'pagination.html' %}
+{% if archive %}
+<details><summary>Архив без списка</summary>
+{% for item in archive %}<p><a href="{% url 'reviews:item_detail' item.pk %}">{{ item }}</a> · {{ item.check_label }}</p>{% endfor %}
+</details>
+{% endif %}
+{% endblock %}

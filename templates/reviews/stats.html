@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Статистика — Litref{% endblock %}
+{% block content %}
+<h1>Статистика</h1>
+<p>Пользователей {{ users }} · Списков {{ lists }}. Каждая запись учитывается один раз, независимо от числа проверок.</p>
+<h2>Происхождение записей</h2>
+<div class="metrics">
+  <div>Ввод списком <strong>{{ counts.imported }}</strong></div>
+  <div>Генератор <strong>{{ counts.generated }}</strong></div>
+  <div>Архив без источника <strong>{{ counts.legacy }}</strong></div>
+</div>
+<h2>Последние результаты</h2>
+<div class="metrics">
+  <div>Готовы к выгрузке <strong>{{ counts.ready }}</strong></div>
+  <div>Требуют уточнения <strong>{{ counts.blocked }}</strong></div>
+  <div>Ожидают проверки <strong>{{ counts.pending }}</strong></div>
+</div>
+<h2>Сессии генератора</h2>
+<p>Всего {{ sessions.total }}, из них завершено {{ sessions.done }}.</p>
+{% endblock %}

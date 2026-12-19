@@ -1,0 +1,9 @@
+{% if profile.display_format %}
+<div class="reference-format">
+  <div class="between">
+    <strong>Формат записи{% if show_type %} · {{ profile.publication_type }}{% endif %}</strong>
+    <small>* Обязательные поля</small>
+  </div>
+  <div>{{ profile.display_format }}</div>
+</div>
+{% endif %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Генератор — Litref{% endblock %}
+{% block content %}
+<h1>Составить запись</h1>
+<p>Выберите вариант оформления. Заполните поля по очереди и проверьте результат перед сохранением.</p>
+<form method="post" class="panel">
+  {% csrf_token %}
+  <label for="profile">Тип источника</label>
+  <select id="profile" name="publication_type_id" required>
+    <option value="">Выберите тип</option>
+    {% regroup profiles by publication_type.parent as sections %}
+    {% for section in sections %}
+    <optgroup label="{{ section.grouper }}">
+      {% for p in section.list %}<option value="{{ p.publication_type.pk }}">{{ p.publication_type }}</option>{% endfor %}
+    </optgroup>
+    {% endfor %}
+  </select>
+  <button type="submit">Начать</button>
+</form>
+{% if drafts %}
+<h2>Продолжить работу</h2>
+{% for draft in drafts %}
+  <article class="between">
+    <a href="{% url 'generator:step' draft.pk %}">{{ draft.publication_type }}</a>
+    <span class="muted">Заполнено полей {{ draft.current_step }} · {{ draft.updated_at|date:"d.m.Y H:i" }}</span>
+  </article>
+{% endfor %}
+{% endif %}
+{% endblock %}

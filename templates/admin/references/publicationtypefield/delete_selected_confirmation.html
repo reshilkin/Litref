@@ -1,0 +1,8 @@
+{% extends "admin/delete_selected_confirmation.html" %}
+{% block content %}
+  {% if protected and not perms_lacking %}
+    {% include "admin/references/publicationtypefield/used_fields.html" %}
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock %}

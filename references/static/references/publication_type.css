@@ -1,0 +1,21 @@
+.type-sections {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem 1.5rem;
+    margin-bottom: 1rem;
+}
+.type-sections a { text-decoration: underline; text-underline-offset: .2em; }
+#type_fields-group, #template-group { scroll-margin-top: 1rem; }
+
+/* Код типа и поля уже видны в форме. Оставляем одну строку на элемент. */
+#type_fields-group td.original p { display: none; }
+#type_fields-group tr.has_original td { padding-top: .6rem; }
+#type_fields-group td { vertical-align: middle; }
+#type_fields-group .field-field_code input { width: 19ch; }
+#type_fields-group .field-position input { width: 6ch; }
+#type_fields-group .field-element_name span { scroll-margin-top: 7rem; }
+#type_fields-group tr:has(.field-element_name :target) {
+    background: var(--selected-row);
+    box-shadow: inset 3px 0 var(--primary);
+}
+#template-group textarea { box-sizing: border-box; width: min(100%, 80ch); }

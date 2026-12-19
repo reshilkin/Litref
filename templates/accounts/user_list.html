@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Управление пользователями — Litref{% endblock %}
+
+{% block content %}
+<h1>Управление пользователями</h1>
+
+{% if is_superadmin %}
+<p><a href="{% url 'accounts:user_create' %}">Добавить пользователя</a></p>
+{% else %}
+<p><a href="{% url 'accounts:user_create' %}">Добавить сотрудника</a></p>
+{% endif %}
+
+<form method="get" class="form-block" style="margin-bottom: 1rem; max-width: none;">
+    <p style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
+        <label style="margin: 0;">Поиск: <input type="text" name="q" value="{{ request.GET.q }}" placeholder="username, email, ФИО" style="width: 200px;"></label>
+        {% if is_superadmin %}<label style="margin: 0;">Роль: <select name="role" style="width: auto;">
+            <option value="">Все</option>
+            {% for value, label in role_choices %}
+                <option value="{{ value }}" {% if request.GET.role == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select></label>{% endif %}
+        <button type="submit">Фильтровать</button>
+    </p>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Логин</th>
+            <th>Email</th>
+            <th>ФИО</th>
+            <th>Роль</th>
+            <th>Активен</th>
+            {% if is_superadmin %}<th>Действия</th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email|default:"—" }}</td>
+            <td>{{ u.get_full_name|default:"—" }}</td>
+            <td>{{ u.role_display }}</td>
+            <td>{% if u.is_active %}Да{% else %}Нет{% endif %}</td>
+            {% if is_superadmin %}<td>
+                <a href="{% url 'accounts:user_edit' u.pk %}">Изменить</a>
+                {% if is_superadmin and u.is_active and u != user %}
+                    <form method="post" action="{% url 'accounts:user_deactivate' u.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit">Деактивировать</button>
+                    </form>
+                {% endif %}
+            </td>{% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">Нет пользователей.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% include 'pagination.html' %}
+{% endblock %}

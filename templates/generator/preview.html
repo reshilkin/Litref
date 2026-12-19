@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Предпросмотр — Litref{% endblock %}
+{% block content %}
+<h1>Предпросмотр</h1>
+<p>{{ session.publication_type|capfirst }}</p>
+<article>
+{% for issue in errors %}<p class="issue error">{{ issue.label }}. {{ issue.message }} {{ issue.hint }}</p>{% endfor %}
+{% if text %}<p>{{ text }}</p><small>После сохранения появится отдельный список из одной записи.</small>{% endif %}
+<form method="post" class="form-actions">
+  {% csrf_token %}
+  <input type="hidden" name="version" value="{{ profile.version }}">
+  {% if text %}<button type="submit" name="action" value="save">Сохранить</button>{% endif %}
+  <button class="btn-secondary" name="action" value="back">Вернуться к полям</button>
+</form>
+</article>
+{% endblock %}

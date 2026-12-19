@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Настройка правил — Litref{% endblock %}
+{% block content %}
+<h1>{{ profile.publication_type.name|capfirst }}</h1>
+<p>Включите в шаблон каждый код поля один раз. Фрагмент в двойных квадратных скобках выводится, когда заполнены все его поля. Например, <code>[[. — ISBN {isbn}]]</code>. Вынесите разделители необязательного поля внутрь скобок.</p>
+<form method="post" class="form-block wide">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Сохранить правила</button>
+    <a href="{% url 'core:rules' %}">Отмена</a>
+</form>
+{% endblock %}

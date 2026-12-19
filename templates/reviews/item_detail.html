@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Запись {{ item.pk }} — Litref{% endblock %}
+{% block content %}
+<div class="between">
+{% if item.reference_list_id %}
+  <a href="{% url 'reviews:list_detail' item.reference_list_id %}#row-{{ item.pk }}">← К списку</a>
+{% else %}<a href="{% url 'reviews:index' %}">← К архиву</a>{% endif %}
+<div class="form-actions">
+{% if previous %}<a href="{% url 'reviews:item_detail' previous.pk %}">Предыдущая</a>{% endif %}
+{% if next %}<a href="{% url 'reviews:item_detail' next.pk %}">Следующая</a>{% endif %}
+</div></div>
+<h1>Запись № {{ item.pk }}</h1>
+<p>{{ item.get_origin_display }} · {{ item.check_label }} {% if item.rule_version %}· Проверена {{ item.parsed_at|date:"d.m.Y H:i" }} · Правила {{ item.rule_version }}{% endif %}</p>
+<article>
+  <h2>Исходная строка</h2><p class="original">{{ item.raw_text }}</p>
+  {% if item.revised_text %}<strong>Исправленный текст</strong><p>{{ item.revised_text }}</p>{% endif %}
+  <strong>После очистки</strong><p>{{ item.cleaned_text }}</p>
+  {% if item.formatted_text %}<h2>Предложенное оформление</h2><p>{{ item.formatted_text }}</p>{% endif %}
+  {% include 'reviews/format.html' with profile=format_profile show_type=True only %}
+  {% include 'reviews/issues.html' %}
+  {% if changed_rules %}<p class="issue warning">Правила изменились. Формы ниже используют новые настройки. Сохранённый результат обновится при следующей проверке.</p>{% endif %}
+  <form method="post">{% csrf_token %}<button name="action" value="check" class="btn-secondary">Повторить проверку</button></form>
+</article>
+<form method="post" class="panel">
+  {% csrf_token %}
+  <h2><label for="type">Тип источника</label></h2>
+  <p>{% if item.type_locked %}Выбран вручную{% else %}Предложен автоматически{% endif %} · {{ item.publication_type|default:"Не определён" }}</p>
+  <select id="type" name="publication_type">
+    <option value="auto">Определить автоматически</option>
+    {% for p in profiles %}<option value="{{ p.code }}" {% if item.publication_type_id == p.publication_type.pk %}selected{% endif %}>{{ p.publication_type.name }}</option>{% endfor %}
+  </select>
+  <button name="action" value="type" class="btn-secondary">Применить тип</button>
+</form>
+{% if fields %}
+<form method="post" class="panel">
+  {% csrf_token %}
+  <h2>Поля записи</h2>
+  <p>Обязательные поля отмечены *. Внесённые вручную изменения сохранятся при повторной проверке.</p>
+  {% for f in fields %}
+    <p><label for="field_{{ f.field_code }}">{{ f.label }}{% if f.required %} *{% endif %}{% if f.manual %} · вручную{% endif %}</label>
+    <input type="text" name="field_{{ f.field_code }}" id="field_{{ f.field_code }}" value="{{ f.current_value }}" maxlength="3000">
+    {% if f.hint %}<small>{{ f.hint }}</small>{% endif %}</p>
+  {% endfor %}
+  <button type="submit" name="action" value="fields">Сохранить поля и проверить</button>
+</form>
+{% elif extracted %}<details><summary>Распознанные значения</summary>
+{% for f in extracted %}<p>{{ f.field_code }} · {{ f.value }}</p>{% endfor %}</details>{% endif %}
+{% if item.origin != 'generator' %}
+<details>
+  <summary>Исправить текст целиком</summary>
+  <form method="post">
+    {% csrf_token %}
+    <p>Новый разбор сбросит выбор типа и ручные поля. Исходная строка сохранится.</p>
+    <textarea name="text" maxlength="3000" required aria-label="Текст записи">{{ item.revised_text|default:item.raw_text }}</textarea>
+    <button type="submit" name="action" value="revise">Заменить текст и разобрать заново</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

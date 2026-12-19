@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}Редактирование пользователя{% else %}Добавление пользователя{% endif %} — Litref{% endblock %}
+
+{% block content %}
+<h1>{% if form.instance.pk %}Редактирование пользователя{% else %}Добавление пользователя{% endif %}</h1>
+
+<form method="post" class="form-block">
+    {% csrf_token %}
+    {% for field in form %}
+    <p>
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+        {% if field.errors %}<ul class="errorlist">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+    </p>
+    {% endfor %}
+    <p class="form-actions">
+        <button type="submit">Сохранить</button>
+        <a href="{% url 'accounts:user_list' %}" class="btn-secondary">Отмена</a>
+    </p>
+</form>
+{% endblock %}

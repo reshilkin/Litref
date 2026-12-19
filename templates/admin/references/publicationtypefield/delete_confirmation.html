@@ -1,0 +1,4 @@
+{% extends "admin/delete_confirmation.html" %}
+{% block delete_protected %}
+  {% include "admin/references/publicationtypefield/used_fields.html" %}
+{% endblock %}

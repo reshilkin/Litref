@@ -1,0 +1,16 @@
+{% for issue in item.issues %}
+<div class="issue {{ issue.severity }}" data-code="{{ issue.code }}">
+<strong>{% if issue.severity == 'error' %}Ошибка{% else %}Замечание{% endif %} · {{ issue.label }}</strong>
+{% if issue.code == 'missing' %}
+  {% url 'reviews:item_detail' item.pk as card_url %}
+  {% if issue.field == 'pages' %}
+    <div>Сверьте страницы публикации с оглавлением издания. Введите номер или диапазон без «С.», например 15–25.</div>
+    <a href="{{ card_url }}#field_pages">Указать страницы</a>
+  {% else %}
+    <div>{{ issue.message }} <a href="{{ card_url }}#field_{{ issue.field }}">Заполнить поле «{{ issue.label }}»</a></div>
+  {% endif %}
+{% else %}
+  <div>{{ issue.message }} {{ issue.hint }}</div>
+{% endif %}
+</div>
+{% endfor %}

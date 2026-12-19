@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Правила — Litref{% endblock %}
+{% block content %}
+<h1>Правила и примеры</h1>
+<p>Для каждого источника выберите наиболее подходящий тип. В электронной книге с указанием платформы используйте тип книги из ЭБС. При отсутствии сведений уточните их по оригиналу публикации.</p>
+<p>Шаблоны показывают порядок оформления. Фрагмент в двойных квадратных скобках выводится при заполнении всех полей внутри него. Примеры из справочника иллюстрируют входные данные и могут требовать уточнения.</p>
+<div class="form-actions">{% for section, profiles in sections %}<a class="btn-secondary" href="#section-{{ section.pk }}">{{ section }}</a>{% endfor %}</div>
+{% for section, profiles in sections %}
+<h2 id="section-{{ section.pk }}">{{ section }}</h2>
+{% for row in profiles %}
+<details id="type-{{ row.profile.code }}">
+  <summary>{{ row.profile.publication_type }}</summary>
+  <p><b>Обязательные поля</b> · {{ row.required|join:", " }}</p>
+  {% if row.optional %}<p><b>Дополнительные поля</b> · {{ row.optional|join:", " }}</p>{% endif %}
+  {% if row.profile.problem %}<p class="issue error">{{ row.profile.problem }}</p>{% endif %}
+  <p><b>Шаблон</b></p>
+  <code>{{ row.profile.template }}</code>
+  {% for example in row.examples %}
+    <p><strong>{{ example.source.variant_title }}</strong></p>
+    <p>{{ example.source.example_text }}</p>
+    {% if example.missing %}
+      <p class="issue warning">Требуется уточнить · {{ example.missing|join:", " }}</p>
+    {% elif example.result != example.source.example_text %}
+      <p class="muted">По текущему шаблону</p><p>{{ example.result }}</p>
+    {% endif %}
+    {% if example.source.notes %}<p class="muted">{{ example.source.notes }}</p>{% endif %}
+  {% endfor %}
+  {% if user.is_specialist or user.is_superadministrator %}
+    <p><a href="{% url 'references:profile_edit' row.profile.code %}">Изменить правила</a></p>
+  {% endif %}
+</details>
+{% endfor %}
+{% endfor %}
+{% endblock %}

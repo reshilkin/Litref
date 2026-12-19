@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Новая проверка — Litref{% endblock %}
+{% block content %}
+<h1>Проверить список литературы</h1>
+<form method="post" class="form-block wide">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Проверить и сохранить</button>
+    <a href="{% url 'reviews:index' %}">К проверкам</a>
+</form>
+{% endblock %}

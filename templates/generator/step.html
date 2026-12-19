@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Шаг {{ step }} из {{ total }} — Litref{% endblock %}
+{% block content %}
+<a href="{% url 'generator:index' %}">← К черновикам</a>
+<h1>{{ session.publication_type|capfirst }}</h1>
+<p>Шаг {{ step }} из {{ total }}</p>
+<progress value="{{ step }}" max="{{ total }}"></progress>
+<form method="post" class="panel">
+  {% csrf_token %}
+  <input type="hidden" name="key" value="{{ field.field_code }}">
+  <label for="value">{{ field.label }} {% if field.required %}*{% else %} · можно пропустить{% endif %}</label>
+  <input type="text" name="value" id="value" value="{{ field.current_value }}" maxlength="3000" autofocus>
+  <small>{{ field.hint }}</small>
+  {% if error %}<p role="alert" class="issue error">{{ error }}</p>{% endif %}
+  <div class="form-actions">
+    <button type="submit">{% if step == total %}Предпросмотр{% else %}Далее{% endif %}</button>
+    {% if step > 1 %}<button name="action" value="back" class="btn-secondary" formnovalidate>Назад</button>{% endif %}
+  </div>
+</form>
+{% endblock %}
